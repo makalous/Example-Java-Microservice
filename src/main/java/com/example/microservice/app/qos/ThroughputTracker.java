@@ -5,8 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.lang.management.ManagementFactory;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 
 @Slf4j
 public class ThroughputTracker {
@@ -16,10 +14,6 @@ public class ThroughputTracker {
     private long totalRequests = 0;
     private final Instant appStartTime = Instant.now();
 
-    private static final List<byte[]> REQUEST_HISTORY = new ArrayList<>();
-
-    private static final int ALLOCATION_SIZE = 2 * 1024 * 1024;
-
     private ThroughputTracker() {}
 
     public static ThroughputTracker getInstance() {
@@ -28,9 +22,6 @@ public class ThroughputTracker {
 
     public synchronized void recordRequest(String requestPath) {
         totalRequests++;
-
-        byte[] requestSnapshot = new byte[ALLOCATION_SIZE];
-        REQUEST_HISTORY.add(requestSnapshot);
 
         if (totalRequests % 3 == 0) {
             logMemoryStatistics(requestPath);
@@ -47,11 +38,10 @@ public class ThroughputTracker {
         long maxMb = heap.getMax() / (1024 * 1024);
 
         log.warn(
-                "MEMORY DIAGNOSTICS | path={} | heapUsed={} MB | heapMax={} MB | retainedObjects={} | totalRequests={}",
+                "MEMORY DIAGNOSTICS | path={} | heapUsed={} MB | heapMax={} MB | totalRequests={}",
                 requestPath,
                 usedMb,
                 maxMb,
-                REQUEST_HISTORY.size(),
                 totalRequests
         );
 
