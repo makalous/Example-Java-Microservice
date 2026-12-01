@@ -12,6 +12,12 @@ pipeline {
         GRADLE_OPTS = '-Xmx512m'
     }
     stages {
+        stage('Checkout') {
+            steps {
+                git branch: params.BRANCH,
+                    url: 'https://github.com/makalous/Example-Java-Microservice.git'
+            }
+        }
         stage('Build') {
             steps { sh './gradlew --no-daemon clean build' }
         }
