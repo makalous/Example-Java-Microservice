@@ -22,9 +22,9 @@ public class QoSFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain)
             throws ServletException, IOException {
-        requestHistory.recordRequest(request.getRequestURI());
         //Latency and Response Time
         long tServerStart = System.nanoTime(); // t2 ≈ request enters service
+        requestHistory.recordRequest(request.getRequestURI());
         filterChain.doFilter(request, response);
         long tServerEnd = System.nanoTime(); // t3 ≈ response ready
         long latencyNs = tServerEnd - tServerStart;
