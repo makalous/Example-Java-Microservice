@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'rhel', description: 'Branch to build')
+    }
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -14,7 +17,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: params.BRANCH,
+                git branch: (params.BRANCH ?: 'rhel'),
                     url: 'https://github.com/makalous/Example-Java-Microservice.git'
             }
         }
