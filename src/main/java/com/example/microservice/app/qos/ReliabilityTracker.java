@@ -20,7 +20,6 @@ public class ReliabilityTracker {
         } else {
             failedRequests.incrementAndGet();
         }
-        logCurrentReliability();
     }
     public double getReliability() {
         long total = totalRequests.get();
@@ -28,15 +27,5 @@ public class ReliabilityTracker {
             return 1.0;
         }
         return (double) successfulRequests.get() / total;
-    }
-
-    private void logCurrentReliability() {
-        log.info(
-                "Reliability stats: total={}, success={}, failed={}, reliability={}",
-                totalRequests.get(),
-                successfulRequests.get(),
-                failedRequests.get(),
-                getReliability()
-        );
     }
 }
