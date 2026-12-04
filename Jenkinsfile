@@ -1,5 +1,8 @@
 pipeline {
     agent any
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'rhel', description: 'Branch to build')
+    }
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -12,6 +15,12 @@ pipeline {
         GRADLE_OPTS = '-Xmx512m'
     }
     stages {
+        stage('Checkout') {
+            steps {
+                git branch: (params.BRANCH ?: 'rhel'),
+                    url: 'https://github.com/makalous/Example-Java-Microservice.git'
+            }
+        }
         stage('Build') {
             steps { sh './gradlew --no-daemon clean build' }
         }
