@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
-
 @RestController
 @AllArgsConstructor
 @RequestMapping("/private")
@@ -36,15 +34,7 @@ public class HealthCheckController {
     })
     @GetMapping(value = "/health")
     public ResponseEntity<String> health() {
-        if (Instant.now().getEpochSecond() % 2 == 0) {
-            boolean isUp = true;
-            AvailabilityTracker.getInstance().recordHealthCheck(isUp);
-            return ResponseEntity.ok("UP");
-        } else {
-            boolean isUp = false;
-            AvailabilityTracker.getInstance().recordHealthCheck(isUp);
-            return ResponseEntity.internalServerError().body("DOWN");
-        }
+        AvailabilityTracker.getInstance().recordHealthCheck(true);
+        return ResponseEntity.ok("UP");
     }
-
 }
