@@ -14,7 +14,6 @@ import java.io.IOException;
 @Slf4j
 public class QoSFilter extends OncePerRequestFilter {
     private static final String START_HEADER = "X-Start-Req";
-    private final RequestHistory requestHistory = new RequestHistory();
 
     @Override
     protected void doFilterInternal(
@@ -22,13 +21,10 @@ public class QoSFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain)
             throws ServletException, IOException {
-        //Latency and Response Time
-        long tServerStart = System.nanoTime(); // t2 ≈ request enters service
-        requestHistory.recordRequest(request.getRequestURI());
+        long tServerStart = System.nanoTime();
         filterChain.doFilter(request, response);
-        long tServerEnd = System.nanoTime(); // t3 ≈ response ready
+        long tServerEnd = System.nanoTime();
         long latencyNs = tServerEnd - tServerStart;
-        // Response Time = now - client start
         String startHeader = request.getHeader(START_HEADER);
         if (startHeader != null) {
             try {
@@ -54,12 +50,9 @@ public class QoSFilter extends OncePerRequestFilter {
                     latencyNs / 1000000
             );
         }
-        //Reliability
         int status = response.getStatus();
         boolean success = !String.valueOf(status).startsWith("5");
         ReliabilityTracker.getInstance().recordRequest(success);
-        //Throughput
         ThroughputTracker.getInstance().recordRequest();
-
     }
 }
